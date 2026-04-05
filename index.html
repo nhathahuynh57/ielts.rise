@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học tiếng Anh: Modern Company Operations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    
+    <style>
+        /* Toàn bộ UI dùng font Arial thẳng, dễ đọc */
+        * {
+            font-family: Arial, Helvetica, sans-serif !important;
+            font-style: normal !important;
+        }
+
+        body { 
+            background-color: #f1f5f9; 
+            height: 100vh; 
+            overflow: hidden; 
+            margin: 0;
+            color: #1e293b;
+        }
+
+        /* Nội dung bài đọc/văn bản cột trái - Size chuẩn 1.1rem */
+        .article-content, .article-content p, .article-content span { 
+            font-family: 'Merriweather', serif !important; 
+            line-height: 1.8; 
+            font-size: 1.1rem; 
+        }
+
+        .scroll-container { 
+            height: calc(100vh - 220px); 
+            overflow-y: auto; 
+        }
+        .scroll-container::-webkit-scrollbar { width: 6px; }
+        .scroll-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        /* Khung Tiếng Việt Luyện Dịch (Cũ) / Tiêu đề */
+        .translation-prompt-box { 
+            background-color: #5850ec; 
+            border-radius: 9999px; 
+            padding: 1.2rem 2.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: inline-block;
+            width: 100%;
+        }
+
+        .vi-translation-text { 
+            color: #ffffff; 
+            font-weight: 700; 
+            font-size: 1.25rem; 
+            line-height: 1.4;
+        }
+
+        /* Nút điều hướng */
+        .nav-pill { 
+            transition: all 0.3s; 
+            cursor: pointer; 
+            white-space: nowrap; 
+            font-weight: 700 !important; 
+            color: #4338ca;
+            border: 1px solid #e2e8f0;
+            background-color: #ffffff;
+            font-size: 1rem;
+        }
+        .nav-pill:hover { background-color: #f1f5f9; }
+        .nav-pill.active {
+            background-color: #5850ec !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(88, 80, 236, 0.3);
+            border-color: #5850ec !important;
+        }
+
+        /* Khung nhập liệu Grammar (Pill tím mỏng) */
+        .grammar-input {
+            display: inline-block;
+            min-width: 200px;
+            padding: 2px 25px;
+            border: none;
+            border-radius: 9999px;
+            outline: none;
+            text-align: center;
+            font-weight: 700;
+            color: white;
+            margin: 12px 15px; 
+            font-size: 1.15rem;
+            background-color: #5850ec; 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            vertical-align: middle; 
+            line-height: 1.5;
+        }
+        .grammar-input::placeholder { color: rgba(255,255,255,0.4); font-weight: 400; font-size: 0.9rem; }
+        .grammar-input.orange-sample { background-color: #f97316; }
+
+        /* Card bài tập (Nền trắng) */
+        .grammar-item-card {
+            background-color: white;
+            border-radius: 2.5rem;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .writing-input {
+            width: 100%;
+            padding: 18px 25px;
+            border: 2px solid #e2e8f0;
+            border-radius: 9999px;
+            outline: none;
+            transition: all 0.2s;
+            font-size: 1.15rem;
+            background-color: white;
+        }
+        
+        .header-title { font-weight: 700 !important; font-size: 1.8rem; }
+
+        #global-submit-btn {
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            height: 60px;
+            background-color: #c2410c;
+            color: white;
+            border-radius: 12px;
+            padding: 0 3rem;
+            font-size: 1.1rem;
+        }
+
+        /* Bảng Grammar - Đồng bộ 1.25rem cho tất cả cột */
+        .grammar-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        .grammar-table th { background-color: #5850ec; color: white; padding: 15px; text-align: center; border: 1px solid #cbd5e1; text-transform: uppercase; font-size: 1rem; }
+        .grammar-table td { 
+            padding: 18px; 
+            border: 1px solid #cbd5e1; 
+            vertical-align: middle; 
+            font-size: 1.25rem !important; 
+            color: #1e293b;
+            line-height: 1.4;
+        }
+        .grammar-table td:first-child { font-weight: 700; color: #5850ec; text-align: center; width: 140px; }
+        .grammar-table td:nth-child(2) { 
+            font-style: italic; 
+            font-weight: 700; 
+            white-space: nowrap; 
+        }
+        .grammar-table tr:nth-child(even) { background-color: #f8fafc; }
+        
+        /* Grid Layout đặc biệt cho tab Grammar (65/35) */
+        .grammar-grid { grid-template-columns: 1fr; }
+        @media (min-width: 1024px) {
+            .grammar-grid { grid-template-columns: 65% 35% !important; }
+        }
+
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .correct-bg { background-color: #ecfdf5; border-left: 8px solid #10b981; }
+        .wrong-bg { background-color: #fef2f2; border-left: 8px solid #ef4444; }
+    </style>
+</head>
+<body class="flex flex-col">
+    <!-- Header -->
+    <header class="bg-[#c2410c] text-white p-4 md:px-12 flex flex-col md:flex-row justify-between items-center shrink-0 shadow-md">
+        <div class="overflow-hidden w-full md:w-auto text-center md:text-left">
+            <h1 id="main-title" class="header-title uppercase tracking-tight">LANGUAGE LEARNING CENTER</h1>
+            <p id="sub-title" class="text-orange-100 text-xs md:text-sm font-bold opacity-90 uppercase tracking-widest">Professional English Course</p>
+        </div>
+        <div class="hidden lg:block">
+            <span class="bg-white/20 px-5 py-1.5 rounded-full text-[11px] font-bold tracking-tighter uppercase border border-white/30">Session 1: Operations & Grammar</span>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bg-white p-3 border-b border-gray-200 flex justify-center gap-2 md:gap-4 shadow-sm shrink-0 overflow-x-auto no-scrollbar">
+        <button onclick="switchLesson(0)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm active" id="btn-0">Từ vựng</button>
+        <button onclick="switchLesson(1)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-1">Bài luyện đọc 1</button>
+        <button onclick="switchLesson(2)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-2">Bài luyện đọc 2</button>
+        <button onclick="switchLesson(3)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-3">Bài luyện đọc 3</button>
+        <button onclick="switchLesson(4)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-4">Luyện phản xạ từ vựng</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-container" class="flex-grow grid grid-cols-1 lg:grid-cols-2 overflow-hidden bg-white">
+        <!-- Left Column -->
+        <section class="scroll-container p-6 md:p-10 border-r border-gray-100 bg-white fade-in" id="left-column">
+            <div class="flex items-center gap-2 mb-6 text-orange-600 border-b-2 border-orange-50 pb-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832(5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                <h3 id="left-heading" class="font-bold uppercase tracking-widest text-sm text-slate-500">Nội dung học tập</h3>
+            </div>
+            <article id="passage-content" class="article-content text-gray-800 space-y-6">
+                <!-- JS Inject -->
+            </article>
+        </section>
+
+        <!-- Right Column -->
+        <section class="scroll-container p-6 md:p-10 bg-slate-50/50 fade-in" id="right-column">
+            <div class="flex items-center gap-2 mb-6 text-indigo-600 border-b-2 border-indigo-50 pb-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                <h3 id="right-title" class="font-bold uppercase tracking-widest text-sm text-slate-500">Phần làm bài</h3>
+            </div>
+            <div id="content-box" class="space-y-10 pb-10">
+                <!-- JS Inject -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Final Result Screen (Hidden by default) -->
+    <section id="final-screen" class="hidden flex-grow flex-col items-center justify-center bg-slate-50 p-6 z-50">
+        <div class="bg-white p-10 md:p-16 rounded-[3rem] shadow-2xl text-center max-w-3xl w-full border-2 border-indigo-50 fade-in relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-[#c2410c] to-indigo-600"></div>
+            <span class="text-[6rem] mb-6 block drop-shadow-md">🎉</span>
+            <h2 id="final-title" class="text-4xl md:text-5xl font-extrabold text-indigo-900 mb-6 uppercase tracking-tight">Đã nộp bài thành công!</h2>
+            <p id="final-subtitle" class="text-xl md:text-2xl text-slate-600 font-bold mb-10">Kết quả của bạn đã được ghi nhận lên hệ thống.</p>
+            
+            <div class="inline-block bg-indigo-50 border-4 border-indigo-100 rounded-[2.5rem] px-16 py-8 mb-10 shadow-inner">
+                <p class="text-lg font-bold text-indigo-500 uppercase tracking-widest mb-3">Điểm số đạt được</p>
+                <p id="final-score-display" class="text-6xl md:text-7xl font-black text-indigo-700 drop-shadow-sm"></p>
+            </div>
+            
+            <p class="text-xl text-slate-500 font-bold bg-slate-100 py-4 px-8 rounded-full inline-block">Bạn có thể đóng tab này lại để kết thúc.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="main-footer" class="shrink-0 bg-white border-t p-4 md:px-12 flex flex-col md:flex-row justify-between items-center gap-6 shadow-inner">
+        <div id="input-area" class="flex flex-col md:flex-row items-center gap-6 w-full md:w-auto">
+            <input type="text" id="user-name" class="w-full md:w-[400px] p-4 border-2 border-orange-200 rounded-xl text-center font-bold text-xl outline-none focus:border-orange-500 shadow-sm" placeholder="HỌ VÀ TÊN CỦA BẠN...">
+            <button id="global-submit-btn" onclick="handleGlobalSubmit()" class="w-full md:w-auto px-16 shadow-lg uppercase">Nộp Toàn Bộ Bài Làm</button>
+        </div>
+        <div id="result-status" class="hidden">
+            <div class="flex items-center gap-6 bg-indigo-700 text-white px-10 py-4 rounded-2xl shadow-xl border-2 border-white/20">
+                <p class="font-bold text-lg tracking-tight uppercase">ĐÃ NỘP BÀI THÀNH CÔNG</p>
+                <div class="w-px h-8 bg-white/30"></div>
+                <p class="text-[10px] font-bold uppercase opacity-80 max-w-[150px]">Xem kết quả ở các Tab bài học</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        emailjs.init("eE_LKbw1zMcbYCKzX");
+        let isGlobalSubmitted = false;
+        let currentLessonIndex = 0; 
+        let speakTimeout = null;
+
+        const masterVocabList = [
+            { word: "Be instrumental in", ipa: "/bi ˌɪnstrəˈmentl ɪn/", type: "phrs", meaning: "Đóng vai trò quan trọng trong", section: 1 },
+            { word: "Biography", ipa: "/baɪˈɑːɡrəfi/", type: "n", meaning: "Tiểu sử", section: 1 },
+            { word: "Encyclopaedia", ipa: "/ɪnˌsaɪkləˈpiːdiə/", type: "n", meaning: "Bách khoa toàn thư", section: 1 },
+            { word: "Substantial", ipa: "/səbˈstænʃl/", type: "adj", meaning: "Đáng kể, quan trọng", section: 1 },
+            { word: "Deduce", ipa: "/dɪˈduːs/", type: "v", meaning: "Suy luận, suy diễn", section: 1 },
+            { word: "Afterward", ipa: "/ˈæftərwərd/", type: "adv", meaning: "Về sau, sau đó", section: 1 },
+            { word: "Landmark achievement", ipa: "/ˈlændmɑːrk əˈtʃiːvmənt/", type: "n", meaning: "Thành tựu bước ngoặt", section: 1 },
+            { word: "Child prodigy", ipa: "/tʃaɪld ˈprɑːdədʒi/", type: "n", meaning: "Thần đồng", section: 1 },
+            { word: "Hieroglyph", ipa: "/ˈhaɪərəɡlɪf/", type: "n", meaning: "Chữ tượng hình", section: 1 },
+            { word: "Genius", ipa: "/ˈdʒiːniəs/", type: "n", meaning: "Thiên tài", section: 1 },
+            { word: "Dilettante", ipa: "/ˈdɪlətɑːnt/", type: "n", meaning: "Người không chuyên, người yêu nghệ thuật (tài tử)", section: 1 },
+            { word: "Contender", ipa: "/kənˈtendər/", type: "n", meaning: "Đối thủ, người cạnh tranh", section: 1 },
+            { word: "Receptor", ipa: "/rɪˈseptər/", type: "n", meaning: "Cơ quan thụ cảm", section: 1 },
+            { word: "Theorize", ipa: "/ˈθiːəraɪz/", type: "v", meaning: "Đưa ra giả thuyết", section: 1 },
+            { word: "Fade into obscurity", ipa: "/feɪd ˈɪntuː əbˈskjʊrəti/", type: "phrs", meaning: "Chìm vào quên lãng", section: 1 },
+            { word: "Script", ipa: "/skrɪpt/", type: "n", meaning: "Kịch bản, chữ viết", section: 1 },
+            { word: "Civic authority", ipa: "/ˈsɪvɪk əˈθɔːrəti/", type: "n", meaning: "Chính quyền địa phương", section: 1 },
+            { word: "Glimpse", ipa: "/ɡlɪmps/", type: "n", meaning: "Cái nhìn thoáng qua", section: 1 },
+            { word: "Credit one's with", ipa: "/ˈkredɪt wɪθ/", type: "phrs", meaning: "Ghi nhận công lao của ai", section: 1 },
+            { word: "Extraordinary", ipa: "/ɪkˈstrɔːrdəneri/", type: "adj", meaning: "Phi thường", section: 1 },
+            { word: "Summerhouse", ipa: "/ˈsʌmərhaʊs/", type: "n", meaning: "Nhà hóng mát (mùa hè)", section: 1 },
+            { word: "Superintendent of", ipa: "/ˌsuːpərɪnˈtendənt əv/", type: "phrs", meaning: "Người đứng đầu của", section: 1 },
+            { word: "Accomplishment", ipa: "/əˈkɑːmplɪʃmənt/", type: "n", meaning: "Thành tựu", section: 1 },
+            { word: "Take off", ipa: "/teɪk ɔːf/", type: "v", meaning: "Cất cánh, thành công", section: 1 },
+            { word: "As recently as", ipa: "/æz ˈriːsntli æz/", type: "phrs", meaning: "Mới gần đây như là", section: 1 },
+            { word: "Rancorous", ipa: "/ˈræŋkərəs/", type: "adj", meaning: "Thù oán, cay nghiệt", section: 1 },
+            { word: "Review", ipa: "/rɪˈvjuː/", type: "n", meaning: "Bài đánh giá, sự xem xét", section: 1 },
+            { word: "Authoritatively", ipa: "/əˈθɔːrəteɪtɪvli/", type: "adv", meaning: "Một cách chắn chắn / Một cách am hiểu", section: 1 },
+            { word: "Fellow of the Society", ipa: "/ˈfeloʊ əv ðə səˈsaɪəti/", type: "n", meaning: "Thành viên của hiệp hội", section: 1 },
+            { word: "Retina", ipa: "/ˈretɪnə/", type: "n", meaning: "Võng mạc", section: 1 },
+            { word: "Crack the code", ipa: "/kræk ðə koʊd/", type: "phrs", meaning: "Giải mã", section: 1 },
+            { word: "Coin", ipa: "/kɔɪn/", type: "v", meaning: "Tạo ra, đặt ra (một từ mới)", section: 1 },
+            { word: "Maternal grandparents", ipa: "/məˈtɜːrnl ˈɡrænperənts/", type: "n", meaning: "Ông bà ngoại", section: 1 },
+            { word: "Devour", ipa: "/dɪˈvaʊər/", type: "v", meaning: "Đọc say mê (sách)", section: 1 },
+            { word: "Be excelled at", ipa: "/bi ɪkˈseld æt/", type: "phrs", meaning: "Xuất sắc về", section: 1 },
+            { word: "Move on to", ipa: "/muːv ɑːn tu/", type: "phrs", meaning: "Chuyển sang", section: 1 },
+            { word: "Formal education", ipa: "/ˈfɔːrml ˌedʒuˈkeɪʃn/", type: "n", meaning: "Giáo dục chính quy", section: 1 },
+            { word: "Set up practice", ipa: "/set ʌp ˈpræktɪs/", type: "phrs", meaning: "Bắt đầu hành nghề", section: 1 },
+            { word: "Physician", ipa: "/fɪˈzɪʃn/", type: "n", meaning: "Bác sĩ", section: 1 },
+            { word: "Appoint", ipa: "/əˈpɔɪnt/", type: "v", meaning: "Đề cử", section: 1 },
+            { word: "Accomplished", ipa: "/əˈkɑːmplɪʃt/", type: "adj", meaning: "Đầy tài năng", section: 1 },
+            { word: "Elite society", ipa: "/ɪˈliːt səˈsaɪəti/", type: "n", meaning: "Xã hội thượng lưu", section: 1 },
+            { word: "Sustain sb through", ipa: "/səˈsteɪn ... θruː/", type: "phrs", meaning: "Tiếp sức để ai vượt qua", section: 1 },
+            { word: "Dispute", ipa: "/dɪˈspjuːt/", type: "n", meaning: "Cuộc tranh cãi", section: 1 },
+            { word: "Extraordinary mind", ipa: "/ɪkˈstrɔːrdəneri maɪnd/", type: "phrs", meaning: "Trí tuệ phi thường", section: 1 },
+            { word: "Credit sb with", ipa: "/ˈkredɪt ... wɪθ/", type: "phrs", meaning: "Công nhận ai", section: 1 },
+            { word: "Concerning", ipa: "/kənˈsɜːrnɪŋ/", type: "prep", meaning: "Về", section: 1 },
+            { word: "Subject", ipa: "/ˈsʌbdʒɪkt/", type: "n", meaning: "Đối tượng", section: 1 },
+            { word: "Daunting", ipa: "/ˈdɔːntɪŋ/", type: "adj", meaning: "Đầy thách thức (làm nản chí)", section: 1 },
+            { word: "Few + N", ipa: "/fjuː/", type: "phrs", meaning: "Hiếm ....", section: 1 },
+            { word: "Introduce sb to", ipa: "/ˌɪntrəˈduːs ... tu/", type: "phrs", meaning: "Khiến ai đó tiếp xúc, làm quen với ...", section: 1 },
+            { word: "Exposition", ipa: "/ˌekspəˈzɪʃn/", type: "n", meaning: "Sự trình bày / Sự giải thích về", section: 1 },
+            { word: "Material", ipa: "/məˈtɪriəl/", type: "n", meaning: "Tài liệu", section: 1 },
+            { word: "Playful", ipa: "/ˈpleɪfl/", type: "adj", meaning: "Tinh nghịch", section: 1 },
+            { word: "Flood", ipa: "/flʌd/", type: "v", meaning: "Làm ....... kín (mít)", section: 1 },
+            { word: "Verse", ipa: "/vɜːrs/", type: "n", meaning: "Dòng thơ", section: 1 },
+            { word: "Personally", ipa: "/ˈpɜːrsənəli/", type: "adv", meaning: "Về mặt cá nhân, về bản thân", section: 1 },
+            
+            // TỪ VỰNG BÀI ĐỌC 2
+            { word: "Spokesman", ipa: "/ˈspoʊksmən/", type: "n", meaning: "Người phát ngôn", section: 2 },
+            { word: "Report on", ipa: "/rɪˈpɔːrt ɑːn/", type: "v", meaning: "Báo cáo về", section: 2 },
+            { word: "Finding", ipa: "/ˈfaɪndɪŋ/", type: "n", meaning: "Phát hiện", section: 2 },
+            { word: "Education Working Group", ipa: "/ˌedʒuˈkeɪʃn ˈwɜːrkɪŋ ɡruːp/", type: "n", meaning: "Nhóm công tác giáo dục", section: 2 },
+            { word: "Fund", ipa: "/fʌnd/", type: "v", meaning: "Cấp vốn, tài trợ", section: 2 },
+            { word: "Unquestionably", ipa: "/ʌnˈkwestʃənəbli/", type: "adv", meaning: "Chắc chắn, không nghi ngờ", section: 2 },
+            { word: "Pre-school", ipa: "/ˈpriː skuːl/", type: "n", meaning: "Trường mẫu giáo", section: 2 },
+            { word: "Miss out on", ipa: "/mɪs aʊt ɑːn/", type: "phrs", meaning: "Bỏ lỡ", section: 2 },
+            { word: "Ordinary", ipa: "/ˈɔːrdneri/", type: "adj", meaning: "Bình thường", section: 2 },
+            { word: "For the rest of", ipa: "/fər ðə rest əv/", type: "phrs", meaning: "Trong suốt phần còn lại của", section: 2 },
+            { word: "Curiosity", ipa: "/ˌkjʊriˈɑːsəti/", type: "n", meaning: "Sự tò mò", section: 2 },
+            { word: "Suppress", ipa: "/səˈpres/", type: "v", meaning: "Kìm nén, đàn áp", section: 2 },
+            { word: "Dramatically", ipa: "/drəˈmætɪkli/", type: "adv", meaning: "Một cách đáng kể", section: 2 },
+            { word: "Claim", ipa: "/kleɪm/", type: "v", meaning: "Khẳng định", section: 2 },
+            { word: "Form", ipa: "/fɔːrm/", type: "v", meaning: "Hình thành", section: 2 },
+            { word: "Expand", ipa: "/ɪkˈspænd/", type: "v", meaning: "Mở rộng", section: 2 },
+            { word: "Acknowledge", ipa: "/əkˈnɑːlɪdʒ/", type: "v", meaning: "Thừa nhận", section: 2 },
+            { word: "Launch", ipa: "/lɔːntʃ/", type: "v", meaning: "Ra mắt, triển khai", section: 2 },
+            { word: "Socio-economic background", ipa: "/ˌsoʊsioʊ ˌekəˈnɑːmɪk ˈbækɡraʊnd/", type: "n", meaning: "Hoàn cảnh kinh tế - xã hội", section: 2 },
+            { word: "Tend to", ipa: "/tend tu/", type: "phrs", meaning: "Có xu hướng", section: 2 },
+            { word: "Observe", ipa: "/əbˈzɜːrv/", type: "v", meaning: "Quan sát", section: 2 },
+            { word: "In an attempt to", ipa: "/ɪn ən əˈtempt tu/", type: "phrs", meaning: "Trong nỗ lực để", section: 2 },
+            { word: "Pour into", ipa: "/pɔːr ˈɪntu/", type: "phrs", meaning: "Đổ vào, dồn vào", section: 2 },
+            { word: "Be supposed to", ipa: "/bi səˈpoʊzd tu/", type: "phrs", meaning: "Được cho là", section: 2 },
+            { word: "Disappointing", ipa: "/ˌdɪsəˈpɔɪntɪŋ/", type: "adj", meaning: "Gây thất vọng", section: 2 },
+            { word: "It is thought that", ipa: "/ɪt ɪz θɔːt ðæt/", type: "phrs", meaning: "Người ta cho rằng", section: 2 },
+            { word: "Under-achievement", ipa: "/ˌʌndər əˈtʃiːvmənt/", type: "n", meaning: "Sự không đạt được tiềm năng", section: 2 },
+            { word: "Peer", ipa: "/pɪr/", type: "n", meaning: "Bạn đồng trang lứa", section: 2 },
+            { word: "Disadvantaged home", ipa: "/ˌdɪsədˈvæntɪdʒd hoʊm/", type: "n", meaning: "Gia đình khó khăn", section: 2 },
+            { word: "Growing", ipa: "/ˈɡroʊɪŋ/", type: "adj", meaning: "Ngày càng tăng", section: 2 },
+            { word: "Pilot programme", ipa: "/ˈpaɪlət ˈproʊɡræm/", type: "n", meaning: "Chương trình thí điểm", section: 2 },
+            { word: "Be predicated on", ipa: "/bi ˈpredɪkeɪtɪd ɑːn/", type: "phrs", meaning: "Dựa trên", section: 2 },
+            { word: "Bypass", ipa: "/ˈbaɪpæs/", type: "v", meaning: "Bỏ qua", section: 2 },
+            { word: "Family configuration", ipa: "/ˈfæməli kənˌfɪɡjəˈreɪʃn/", type: "n", meaning: "Cấu trúc gia đình", section: 2 },
+            { word: "Involve", ipa: "/ɪnˈvɑːlv/", type: "v", meaning: "Bao gồm", section: 2 },
+            { word: "Be involved in", ipa: "/bi ɪnˈvɑːlvd ɪn/", type: "phrs", meaning: "Tham gia vào", section: 2 },
+            { word: "Intellectual", ipa: "/ˌɪntəˈlektʃuəl/", type: "adj", meaning: "Thuộc trí tuệ", section: 2 },
+            { word: "Motor-skill development", ipa: "/ˈmoʊtər skɪl dɪˈveləpmənt/", type: "n", meaning: "Sự phát triển kỹ năng vận động", section: 2 },
+            { word: "Check-ups", ipa: "/ˈtʃek ʌps/", type: "n", meaning: "Kiểm tra sức khỏe định kỳ", section: 2 },
+            { word: "Sensory", ipa: "/ˈsensəri/", type: "adj", meaning: "Thuộc giác quan", section: 2 },
+            { word: "Vision", ipa: "/ˈvɪʒn/", type: "n", meaning: "Thị giác", section: 2 },
+            { word: "Detect", ipa: "/dɪˈtekt/", type: "v", meaning: "Phát hiện", section: 2 },
+            { word: "Interfere with", ipa: "/ˌɪntərˈfɪr wɪθ/", type: "v", meaning: "Can thiệp vào", section: 2 },
+            { word: "Handicap", ipa: "/ˈhændikæp/", type: "n", meaning: "Khiếm khuyết", section: 2 },
+            { word: "Refer to", ipa: "/rɪˈfɜːr tu/", type: "v", meaning: "Chuyển (bệnh nhân), đề cập đến", section: 2 },
+            { word: "Cross-section", ipa: "/ˈkrɔːs sekʃn/", type: "n", meaning: "Nhóm đại diện", section: 2 },
+            { word: "Phenomenal", ipa: "/fəˈnɑːmɪnl/", type: "adj", meaning: "Phi thường, đáng kinh ngạc", section: 2 },
+            { word: "Make great strides in", ipa: "/meɪk ɡreɪt straɪdz ɪn/", type: "phrs", meaning: "Tiến bộ vượt bậc trong", section: 2 },
+            { word: "Auditory comprehension", ipa: "/ˈɔːdətɔːri ˌkɑːmprɪˈhenʃn/", type: "n", meaning: "Khả năng hiểu khi nghe", section: 2 },
+            { word: "Verbal ability", ipa: "/ˈvɜːrbl əˈbɪləti/", type: "n", meaning: "Khả năng ngôn ngữ", section: 2 },
+            { word: "Perpetuate", ipa: "/pərˈpetʃueɪt/", type: "v", meaning: "Duy trì (điều xấu)", section: 2 },
+            { word: "Outline", ipa: "/ˈaʊtlaɪn/", type: "v", meaning: "Phác thảo", section: 2 },
+            { word: "Concept", ipa: "/ˈkɑːnsept/", type: "n", meaning: "Khái niệm", section: 2 },
+            { word: "Indicate", ipa: "/ˈɪndɪkeɪt/", type: "v", meaning: "Chỉ ra", section: 2 },
+            { word: "Eliminate", ipa: "/ɪˈlɪmɪneɪt/", type: "v", meaning: "Loại bỏ", section: 2 },
+            { word: "Child abuse", ipa: "/tʃaɪld əˈbjuːs/", type: "n", meaning: "Lạm dụng trẻ em", section: 2 },
+            { word: "Be further along", ipa: "/bi ˈfɜːrðər əˈlɔːŋ/", type: "phrs", meaning: "Phát triển hơn, tiến xa hơn", section: 2 },
+            { word: "Parent-educator", ipa: "/ˈperənt ˈedʒukeɪtər/", type: "n", meaning: "Chuyên gia giáo dục phụ huynh", section: 2 }
+        ];
+
+        // Bộ từ vựng dành riêng cho Luyện Phản Xạ
+        const reflexVocabList = [
+            { word: "Be instrumental in", type: "phrs", meaning: "Đóng vai trò quan trọng trong" },
+            { word: "Biography", type: "n", meaning: "Tiểu sử" },
+            { word: "Encyclopaedia", type: "n", meaning: "Bách khoa toàn thư" },
+            { word: "Substantial", type: "a", meaning: "Đáng kể, lớn" },
+            { word: "Deduce", type: "v", meaning: "Suy ra, suy luận" },
+            { word: "Afterward", type: "adv", meaning: "Sau đó" },
+            { word: "Landmark achievement", type: "n", meaning: "Thành tựu mang tính bước ngoặt" },
+            { word: "Child prodigy", type: "n", meaning: "Thần đồng" },
+            { word: "Hieroglyph", type: "n", meaning: "Chữ tượng hình" },
+            { word: "Genius", type: "n", meaning: "Thiên tài" },
+            { word: "Dilettante", type: "n", meaning: "Người nghiệp dư (không chuyên sâu)" },
+            { word: "Contender", type: "n", meaning: "Ứng viên, đối thủ" },
+            { word: "Receptor", type: "n", meaning: "Thụ thể" },
+            { word: "Theorize", type: "v", meaning: "Đưa ra giả thuyết" },
+            { word: "Fade into obscurity", type: "phrs", meaning: "Rơi vào quên lãng" },
+            { word: "Script", type: "n", meaning: "Chữ viết, văn bản" },
+            { word: "Civic authority", type: "n", meaning: "Chính quyền địa phương" },
+            { word: "Glimpse", type: "n", meaning: "Cái nhìn thoáng qua" },
+            { word: "Credit sb with", type: "phrs", meaning: "Công nhận ai có công làm gì" },
+            { word: "Extraordinary", type: "a", meaning: "Phi thường" },
+            { word: "Summerhouse", type: "n", meaning: "Nhà nghỉ mùa hè" },
+            { word: "Superintendent of", type: "phrs", meaning: "Người đứng đầu / giám sát của" },
+            { word: "Accomplishment", type: "n", meaning: "Thành tựu" },
+            { word: "Take off", type: "v", meaning: "Cất cánh / bắt đầu thành công" },
+            { word: "As recently as", type: "phrs", meaning: "Mới gần đây thôi" },
+            { word: "Rancorous", type: "a", meaning: "Cay độc, đầy oán giận" },
+            { word: "Review", type: "n", meaning: "Bài đánh giá" },
+            { word: "Authoritatively", type: "adv", meaning: "Một cách chắc chắn, đầy hiểu biết" },
+            { word: "Fellow of the Society", type: "n", meaning: "Thành viên của hội (khoa học, học thuật)" },
+            { word: "Retina", type: "n", meaning: "Võng mạc" },
+            { word: "Crack the code", type: "phrs", meaning: "Giải mã" },
+            { word: "Coin", type: "v", meaning: "Đặt ra (thuật ngữ, từ mới)" },
+            { word: "Maternal grandparents", type: "n", meaning: "Ông bà ngoại" },
+            { word: "Devour", type: "v", meaning: "Đọc ngấu nghiến (sách)" },
+            { word: "Excel at", type: "phrs", meaning: "Giỏi về, xuất sắc ở" },
+            { word: "Move on to", type: "phrs", meaning: "Chuyển sang" },
+            { word: "Formal education", type: "n", meaning: "Giáo dục chính quy" },
+            { word: "Set up practice", type: "phrs", meaning: "Bắt đầu hành nghề" },
+            { word: "Physician", type: "n", meaning: "Bác sĩ" },
+            { word: "Appoint", type: "v", meaning: "Bổ nhiệm" },
+            { word: "Accomplished", type: "a", meaning: "Tài năng, thành thạo" },
+            { word: "Elite society", type: "n", meaning: "Xã hội thượng lưu" },
+            { word: "Sustain sb through", type: "phrs", meaning: "Giúp ai vượt qua (khó khăn)" },
+            { word: "Dispute", type: "n", meaning: "Cuộc tranh cãi" },
+            { word: "Take off (phrs)", type: "phrs", meaning: "Trở nên thành công, phát triển nhanh" },
+            { word: "Extraordinary mind", type: "phrs", meaning: "Trí tuệ phi thường" },
+            { word: "Concerning", type: "prep", meaning: "Liên quan đến, về" },
+            { word: "Subject", type: "n", meaning: "Đối tượng, chủ đề" },
+            { word: "Daunting", type: "a", meaning: "Gây nản chí, đầy thách thức" },
+            { word: "Few + N", type: "quantifier", meaning: "Rất ít" },
+            { word: "Introduce sb to", type: "phrs", meaning: "Giới thiệu ai với / làm quen với" },
+            { word: "Exposition", type: "n", meaning: "Sự trình bày, giải thích" },
+            { word: "Material", type: "n", meaning: "Tài liệu" },
+            { word: "Playful", type: "a", meaning: "Tinh nghịch" },
+            { word: "Flood", type: "v", meaning: "Tràn ngập, làm đầy" },
+            { word: "Verse", type: "n", meaning: "Dòng thơ" },
+            { word: "Personally", type: "adv", meaning: "Về cá nhân" },
+            { word: "Spokesman", type: "n", meaning: "Người phát ngôn" },
+            { word: "Report on", type: "v", meaning: "Báo cáo về" },
+            { word: "Finding", type: "n", meaning: "Phát hiện" },
+            { word: "Education Working Group", type: "n", meaning: "Nhóm công tác giáo dục" },
+            { word: "Fund", type: "v", meaning: "Cấp vốn, tài trợ" },
+            { word: "Unquestionably", type: "adv", meaning: "Chắc chắn, không nghi ngờ" },
+            { word: "Pre-school", type: "n", meaning: "Trường mẫu giáo" },
+            { word: "Miss out on", type: "phrs", meaning: "Bỏ lỡ" },
+            { word: "Ordinary", type: "a", meaning: "Bình thường" },
+            { word: "For the rest of", type: "phrs", meaning: "Trong suốt phần còn lại của" },
+            { word: "Curiosity", type: "n", meaning: "Sự tò mò" },
+            { word: "Suppress", type: "v", meaning: "Kìm nén, đàn áp" },
+            { word: "Dramatically", type: "adv", meaning: "Một cách đáng kể" },
+            { word: "Claim", type: "v", meaning: "Khẳng định" },
+            { word: "Form", type: "v", meaning: "Hình thành" },
+            { word: "Expand", type: "v", meaning: "Mở rộng" },
+            { word: "Acknowledge", type: "v", meaning: "Thừa nhận" },
+            { word: "Launch", type: "v", meaning: "Ra mắt, triển khai" },
+            { word: "Socio-economic background", type: "n", meaning: "Hoàn cảnh kinh tế - xã hội" },
+            { word: "Tend to", type: "phrs", meaning: "Có xu hướng" },
+            { word: "Observe", type: "v", meaning: "Quan sát" },
+            { word: "In an attempt to", type: "phrs", meaning: "Trong nỗ lực để" },
+            { word: "Pour into", type: "phrs", meaning: "Đổ vào, dồn vào" },
+            { word: "Be supposed to", type: "phrs", meaning: "Được cho là" },
+            { word: "Disappointing", type: "a", meaning: "Gây thất vọng" },
+            { word: "It is thought that", type: "phrs", meaning: "Người ta cho rằng" },
+            { word: "Under-achievement", type: "n", meaning: "Sự không đạt được tiềm năng" },
+            { word: "Peer", type: "n", meaning: "Bạn đồng trang lứa" },
+            { word: "Disadvantaged home", type: "n", meaning: "Gia đình khó khăn" },
+            { word: "Growing", type: "a", meaning: "Ngày càng tăng" },
+            { word: "Pilot programme", type: "n", meaning: "Chương trình thí điểm" },
+            { word: "Be predicated on", type: "phrs", meaning: "Dựa trên" },
+            { word: "Bypass", type: "v", meaning: "Bỏ qua" },
+            { word: "Family configuration", type: "n", meaning: "Cấu trúc gia đình" },
+            { word: "Involve", type: "v", meaning: "Bao gồm" },
+            { word: "Be involved in", type: "phrs", meaning: "Tham gia vào" },
+            { word: "Intellectual", type: "a", meaning: "Thuộc trí tuệ" },
+            { word: "Motor-skill development", type: "n", meaning: "Sự phát triển kỹ năng vận động" },
+            { word: "Check-ups", type: "n", meaning: "Kiểm tra sức khỏe định kỳ" },
+            { word: "Sensory", type: "a", meaning: "Thuộc giác quan" },
+            { word: "Vision", type: "n", meaning: "Thị giác" },
+            { word: "Detect", type: "v", meaning: "Phát hiện" },
+            { word: "Interfere with", type: "v", meaning: "Can thiệp vào" },
+            { word: "Handicap", type: "n", meaning: "Khiếm khuyết" },
+            { word: "Refer to", type: "v", meaning: "Chuyển (bệnh nhân), đề cập đến (tuỳ ngữ cảnh)" },
+            { word: "Cross-section", type: "n", meaning: "Nhóm đại diện" },
+            { word: "Phenomenal", type: "a", meaning: "Phi thường, đáng kinh ngạc" },
+            { word: "Make great strides in", type: "phrs", meaning: "Tiến bộ vượt bậc trong" },
+            { word: "Auditory comprehension", type: "n", meaning: "Khả năng hiểu khi nghe" },
+            { word: "Verbal ability", type: "n", meaning: "Khả năng ngôn ngữ" },
+            { word: "Perpetuate", type: "v", meaning: "Duy trì (điều xấu)" },
+            { word: "Outline", type: "v", meaning: "Phác thảo" },
+            { word: "Concept", type: "n", meaning: "Khái niệm" },
+            { word: "Indicate", type: "v", meaning: "Chỉ ra" },
+            { word: "Eliminate", type: "v", meaning: "Loại bỏ" },
+            { word: "Child abuse", type: "n", meaning: "Lạm dụng trẻ em" },
+            { word: "Be further along", type: "phrs", meaning: "Phát triển hơn, tiến xa hơn" },
+            { word: "Parent-educator", type: "n", meaning: "Chuyên gia giáo dục phụ huynh" }
+        ];
+
+        // Hàm đọc âm thanh cho game Phản xạ
+        function speak(text) {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            if (speakTimeout) clearTimeout(speakTimeout);
+            
+            // Xử lý đọc rõ sth là something và sb là somebody, đồng thời bỏ các đuôi ngữ pháp như + V-ing, + adj
+            let speakText = text.replace(/\bsth\b/g, "something")
+                                .replace(/\bsb\b/g, "somebody")
+                                .replace(/\s*\+\s*V-ing/gi, "")
+                                .replace(/\s*\+\s*adj/gi, "");
+
+            // Xử lý ngắt quãng 1 giây nếu từ vựng có chứa dấu " / " (ví dụ: Strategy / Campaign)
+            if (speakText.includes(" / ")) {
+                const parts = speakText.split(" / ");
+                const utterance1 = new SpeechSynthesisUtterance(parts[0]);
+                utterance1.lang = 'en-US';
+                utterance1.rate = 0.9;
+                
+                utterance1.onend = () => {
+                    speakTimeout = setTimeout(() => {
+                        const utterance2 = new SpeechSynthesisUtterance(parts[1]);
+                        utterance2.lang = 'en-US';
+                        utterance2.rate = 0.9;
+                        window.speechSynthesis.speak(utterance2);
+                    }, 1000);
+                };
+                window.speechSynthesis.speak(utterance1);
+            } else {
+                const utterance = new SpeechSynthesisUtterance(speakText);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // --- HÀM HỖ TRỢ CHẤM ĐIỂM ---
+        function isCorrectText(user, correct) {
+            if(!user || !correct) return false;
+            // Xóa dấu câu, khoảng trắng thừa và đưa về chữ thường để so sánh
+            const cUser = user.toLowerCase().replace(/[.,!?;:]/g, '').replace(/\s+/g, ' ').trim();
+            const cCorrect = correct.toLowerCase().replace(/[.,!?;:]/g, '').replace(/\s+/g, ' ').trim();
+            return cUser === cCorrect;
+        }
+
+        function generateDiffHTML(userAns, correctAns) {
+            if (!userAns) return '<span>(Bạn chưa nhập câu trả lời)</span>';
+            const userWords = userAns.trim().split(/\s+/);
+            const correctWords = correctAns.trim().split(/\s+/);
+            let result = [];
+            
+            for (let i = 0; i < userWords.length; i++) {
+                const cleanUser = userWords[i].toLowerCase().replace(/[.,!?;:]/g, '');
+                const cleanCorrect = correctWords[i] ? correctWords[i].toLowerCase().replace(/[.,!?;:]/g, '') : '';
+                
+                if (cleanUser === cleanCorrect) {
+                    result.push(userWords[i]);
+                } else {
+                    result.push(`<span class="text-red-600 font-extrabold underline decoration-2">${userWords[i]}</span>`);
+                }
+            }
+            return result.join(' ');
+        }
+        
+        // --- LOGIC PHẢN XẠ TỪ VỰNG ---
+        function buildReflexRounds() {
+            let shuffled = [...reflexVocabList].sort(() => 0.5 - Math.random());
+            let rounds = [[], [], []];
+            for (let r = 0; r < 3; r++) {
+                // Lấy 30 từ ngẫu nhiên không lặp lại cho vòng hiện tại
+                let roundTargets = shuffled.slice(r * 30, (r + 1) * 30);
+                rounds[r] = roundTargets.map(item => {
+                    let wrongOptions = reflexVocabList
+                        .filter(w => w.word !== item.word)
+                        .sort(() => 0.5 - Math.random())
+                        .slice(0, 3)
+                        .map(w => w.word);
+                    let options = [item.word, ...wrongOptions].sort(() => 0.5 - Math.random());
+                    let ansChar = String.fromCharCode(65 + options.indexOf(item.word));
+                    return {
+                        q: `${item.meaning} (${item.type}) tiếng Anh là ?`,
+                        options: options,
+                        ans: ansChar,
+                        exp: `Từ vựng đúng là: ${item.word}`
+                    };
+                });
+            }
+            return rounds;
+        }
+
+        let reflexTimerInterval = null;
+        let reflexTimeLeft = 5;
+
+        function startReflexGame() {
+            const lesson = lessons[4];
+            lesson.isStarted = true;
+            lesson.currentRound = 0;
+            lesson.currentIndex = 0;
+            lesson.isIntermission = false;
+            renderView();
+            startReflexQuestion();
+        }
+
+        function startNextRound() {
+            const lesson = lessons[4];
+            lesson.currentRound++;
+            lesson.currentIndex = 0;
+            lesson.isIntermission = false;
+            renderView();
+            startReflexQuestion();
+        }
+
+        function startReflexQuestion() {
+            const lesson = lessons[4];
+            if (lesson.currentIndex >= 30) {
+                // Kết thúc vòng
+                if (lesson.currentRound < 2) {
+                    lesson.isIntermission = true;
+                } else {
+                    lesson.isIntermission = false;
+                }
+                renderView();
+                return;
+            }
+            
+            reflexTimeLeft = 5;
+            clearInterval(reflexTimerInterval);
+            
+            const timerEl = document.getElementById('reflex-timer');
+            if(timerEl) timerEl.innerText = reflexTimeLeft + 's';
+            
+            reflexTimerInterval = setInterval(() => {
+                reflexTimeLeft--;
+                const timerEl = document.getElementById('reflex-timer');
+                if(timerEl) timerEl.innerText = reflexTimeLeft + 's';
+                
+                if (reflexTimeLeft <= 0) {
+                    clearInterval(reflexTimerInterval);
+                    handleReflexAnswer(null); // time's up
+                }
+            }, 1000);
+        }
+
+        function handleReflexAnswer(ans) {
+            clearInterval(reflexTimerInterval);
+            const lesson = lessons[4];
+            const flatIndex = lesson.currentRound * 30 + lesson.currentIndex;
+            lesson.studentAnswers[flatIndex] = ans;
+            lesson.currentIndex++;
+            renderView();
+            
+            if (lesson.currentIndex < 30) {
+                setTimeout(startReflexQuestion, 500); // Tạm nghỉ nhẹ 0.5s trước câu mới
+            } else {
+                startReflexQuestion(); // Gọi ngay để kích hoạt chuyển vòng
+            }
+        }
+
+        // Kích hoạt làm mờ danh sách từ vựng khi đang làm trắc nghiệm
+        function handleQuizInteraction() {
+            if (currentLessonIndex === 0 && !isGlobalSubmitted) {
+                saveCurrentState(); 
+                const overlay = document.getElementById('vocab-blur-overlay');
+                if (overlay) {
+                    overlay.classList.remove('opacity-0', 'pointer-events-none');
+                    overlay.classList.add('opacity-100', 'pointer-events-auto');
+                }
+            }
+        }
+
+        // Nút tắt làm mờ từ vựng
+        function unblurVocab() {
+            const overlay = document.getElementById('vocab-blur-overlay');
+            if (overlay) {
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                overlay.classList.remove('opacity-100', 'pointer-events-auto');
+            }
+        }
+        // ----------------------------
+
+        const lessons = [
+            {
+                type: "vocabulary",
+                title: "VOCABULARY LIST",
+                sub: "TỪ VỰNG",
+                vocabList: masterVocabList,
+                questions: [
+                    { q: "\"Bách khoa toàn thư\" là từ nào?", options: ["Encyclopaedia", "Biography", "Receptor", "Script"], ans: "A", exp: "Encyclopaedia (n): Bách khoa toàn thư." },
+                    { q: "\"Suy luận, suy diễn\" là từ nào?", options: ["Coin", "Deduce", "Theorize", "Appoint"], ans: "B", exp: "Deduce (v): Suy luận, suy diễn." },
+                    { q: "\"Người không chuyên, người yêu nghệ thuật (tài tử)\" là từ nào?", options: ["Fellow of the Society", "Physician", "Dilettante", "Contender"], ans: "C", exp: "Dilettante (n): Người không chuyên, người yêu nghệ thuật." },
+                    { q: "\"Đóng vai trò quan trọng trong\" là cụm từ nào?", options: ["Fade into obscurity", "Credit sb with", "Sustain sb through", "Be instrumental in"], ans: "D", exp: "Be instrumental in (phrs): Đóng vai trò quan trọng trong." },
+                    { q: "\"Chìm vào quên lãng\" là cụm từ nào?", options: ["Fade into obscurity", "Crack the code", "Set up practice", "Move on to"], ans: "A", exp: "Fade into obscurity (phrs): Chìm vào quên lãng." },
+                    { q: "\"Giải mã\" là cụm từ nào?", options: ["Take off", "Crack the code", "Devour", "Appoint"], ans: "B", exp: "Crack the code (phrs): Giải mã." },
+                    { q: "\"Tạo ra, đặt ra (một từ mới)\" là từ nào?", options: ["Deduce", "Theorize", "Coin", "Flood"], ans: "C", exp: "Coin (v): Tạo ra, đặt ra (một từ mới)." },
+                    { q: "\"Ông bà ngoại\" là cụm từ nào?", options: ["Civic authority", "Fellow of the Society", "Child prodigy", "Maternal grandparents"], ans: "D", exp: "Maternal grandparents (n): Ông bà ngoại." },
+                    { q: "\"Đọc say mê (sách)\" là từ nào?", options: ["Devour", "Flood", "Deduce", "Theorize"], ans: "A", exp: "Devour (v): Đọc say mê (sách)." },
+                    { q: "\"Tiếp sức để ai vượt qua (điều kiện khó khăn)\" là cụm từ nào?", options: ["Introduce sb to", "Sustain sb through", "Credit sb with", "Be excelled at"], ans: "B", exp: "Sustain sb through (phrs): Tiếp sức để ai vượt qua." },
+                    { q: "\"Trí tuệ phi thường\" là cụm từ nào?", options: ["Landmark achievement", "Formal education", "Extraordinary mind", "Elite society"], ans: "C", exp: "Extraordinary mind (phrs): Trí tuệ phi thường." },
+                    { q: "\"Đầy thách thức (làm nản chí)\" là từ nào?", options: ["Rancorous", "Playful", "Extraordinary", "Daunting"], ans: "D", exp: "Daunting (adj): Đầy thách thức (làm nản chí)." },
+                    { q: "\"Sự trình bày / Sự giải thích về\" là từ nào?", options: ["Exposition", "Dispute", "Accomplishment", "Subject"], ans: "A", exp: "Exposition (n): Sự trình bày / Sự giải thích về." },
+                    { q: "\"Chính quyền địa phương\" là cụm từ nào?", options: ["Elite society", "Civic authority", "Maternal grandparents", "Fellow of the Society"], ans: "B", exp: "Civic authority (n): Chính quyền địa phương." },
+                    { q: "\"Nhà hóng mát (mùa hè)\" là từ nào?", options: ["Receptor", "Retina", "Summerhouse", "Script"], ans: "C", exp: "Summerhouse (n): Nhà hóng mát (mùa hè)." },
+                    { q: "\"Người đứng đầu của\" là cụm từ nào?", options: ["Contender", "Dilettante", "Physician", "Superintendent of"], ans: "D", exp: "Superintendent of (phrs): Người đứng đầu của." },
+                    { q: "\"Thù oán, cay nghiệt\" là từ nào?", options: ["Rancorous", "Substantial", "Accomplished", "Daunting"], ans: "A", exp: "Rancorous (adj): Thù oán, cay nghiệt." },
+                    { q: "\"Một cách chắn chắn / Một cách am hiểu\" là từ nào?", options: ["Personally", "Authoritatively", "Afterward", "Concerning"], ans: "B", exp: "Authoritatively (adv): Một cách chắn chắn / Một cách am hiểu." },
+                    { q: "\"Thiên tài\" là từ nào?", options: ["Child prodigy", "Dilettante", "Genius", "Contender"], ans: "C", exp: "Genius (n): Thiên tài." },
+                    { q: "\"Thành viên của hiệp hội\" là cụm từ nào?", options: ["Maternal grandparents", "Civic authority", "Elite society", "Fellow of the Society"], ans: "D", exp: "Fellow of the Society (n): Thành viên của hiệp hội." }
+                ],
+                studentAnswers: new Array(20).fill(null)
+            },
+            {
+                type: "reading",
+                title: "READING COMPREHENSION",
+                sub: "BÀI LUYỆN ĐỌC 1",
+                passageTitle: "The last man who knew everything",
+                passageContent: [
+                    "In the 21st century, it would be quite impossible for even the most learned man to know everything. However, as recently as the 18th century, there were those whose knowledge encompassed most of the information available at that time. This is a review of a biography of one such man.",
+                    "Thomas Young (1773 – 1829) contributed 63 articles to the great British encyclopaedia, Encyclopaedia Britannica, including 46 biographical entries (mostly on scientists and classical scholars), and substantial essays on ’Bridge’ (a card game), ’Egypt’, ’Language’ and ’Tides’. Was someone who could write authoritatively about so many subjects a genius, or a dilettante*? In an ambitious biography, Andrew Robinson argues that Young is a good contender to be described as ’the last man who knew everything’. Young has competition, however: the phrase which Robinson uses as the title of his biography of Young also serves as the subtitle of two other recent biographies: Leonard Warren’s 1998 life of palaeontologist Joseph Leidy (1823-1891) and Paula Findlen’s 2004 book on Athanasius Kircher (1602 – 1680).",
+                    "Young, of course, did more than write encyclopaedia entries. He presented his first paper, on the human eye, to the prestigious academic institution, the Royal Society of London** at the age of 20 and was elected a Fellow of the Society shortly afterwards. In the paper, which seeks to explain how the eye focuses on objects at varying distances, Young hypothesised that this was achieved by changes in the shape of the lens. He also theorised that light travels in waves, and believed that, to be able to see in colour, there must be three receptors in the eye corresponding to the three ’principal colours’ (red, green and violet) to which the retina could respond. All these hypotheses were subsequently proved to be correct. Later in his life, when he was in his forties, Young was instrumental in cracking the code that unlocked the unknown script on the Rosetta Stone, a tablet found in Egypt by the Napoleonic army in 1799. The stone has text in three alphabets: Greek, Egyptian hieroglyphs, and something originally unrecognisable. The unrecognisable script is now known as ’demotic’ and, as Young deduced, it relates directly to Egyptian hieroglyphs. His initial work on this appeared in the Britannica entry ’Egypt’. In another entry, Young coined the term ’Indo-European’ to describe the family of languages spoken throughout most of Europe and northern India. These works are the landmark achievements of a man who was a child prodigy but who, unlike many remarkable children, did not fade into obscurity as an adult.",
+                    "Born in 1773 in Somerset in England, Young lived with his maternal grandparents from an early age. He devoured books from the age of two, and excelled at Latin, Greek, mathematics and natural philosophy (the 18th-century term for science). After leaving school, he was greatly encouraged by Richard Brocklesby, a physician and Fellow of the Royal Society. Following Brocklesby’s lead, Young decided to pursue a career in medicine. He studied in London and then moved on to more formal education in Edinburgh, Göttingen and Cambridge. After completing his medical training at the University of Cambridge in 1808, Young set up practice as a physician in London and a few years later was appointed physician at St. George’s Hospital.",
+                    "Young’s skill as a physician, however, did not equal his talent as a scholar of natural philosophy or linguistics. In 1801, he had been appointed to a professorship of natural philosophy at the Royal Institution, where he delivered as many as 60 lectures a year. His opinions were requested by civic and national authorities on matters such as the introduction of gas lighting to London streets and methods of ship construction. From 1819, he was superintendent of the Nautical Almanac and secretary to the Board of Longitude. Between 1816 and 1825, he contributed many entries to the Encyclopaedia Britannica, and throughout his career he authored numerous other essays, papers and books.",
+                    "Young is a perfect subject for a biography – perfect, but daunting. Few men contributed so much to so many technical fields. Robinson’s aim is to introduce non-scientists to Young’s work and life. He succeeds, providing clear expositions of the technical material (especially that on optics and Egyptian hieroglyphs). Some readers of this book will like Robinson, find Young’s accomplishments impressive; others will see him as some historians have – as a dilettante. Yet despite the rich material presented in this book, readers will not end up knowing Young personally. We catch glimpses of a playful Young, flooding Greek and Latin phrases in his notes on medical lectures and translating the verses that a young lady had written on the walls of a summerhouse into Greek elegiacs. Young was introduced into elite society; attended the theatre and learned to dance and play the flute. In addition, he was an accomplished horseman. However, his personal life looks pale next to his vibrant career and studies.",
+                    "Young married Eliza Maxwell in 1804, and according to Robinson, their marriage was happy and she appreciated his work. Almost all we know about it is that she sustained her husband through some rancorous disputes about optics and medical careers and about money when his medical career was slow to take off. Little evidence survives concerning the complexities of Young’s relationships with his mother and father. Robinson does not credit them with shaping Young’s extraordinary mind. Despite the lack of details concerning Young’s relationships, however, anyone interested in what it means to be a genius should read this book."
+                ],
+                instruction: "<strong>Do the following statements agree with the information in the passage?</strong><br><br><span class='text-indigo-700 font-bold'>TRUE</span> – if the statement agrees with the information<br><span class='text-indigo-700 font-bold'>FALSE</span> – if the statement contradicts the information<br><span class='text-indigo-700 font-bold'>NOT GIVEN</span> – if there is no information about this in the passage.",
+                questions: [
+                    { q: "The last man who knew everything’ has also been claimed to other people.", options: ["TRUE", "FALSE", "NOT GIVEN"], ans: "A", exp: "Đoạn 2: 'Young has competition... the phrase... also serves as the subtitle of two other recent biographies' (Cụm từ này cũng được dùng làm tiêu đề phụ cho tiểu sử của hai người khác)." },
+                    { q: "Thomas Young was the only person described as ‘the last man who knew everything’.", options: ["TRUE", "FALSE", "NOT GIVEN"], ans: "B", exp: "Đoạn 2: Giống với câu trên, ông có 'đối thủ cạnh tranh' (competition) và cụm từ này cũng được dùng cho người khác, nên ông KHÔNG phải là người duy nhất." },
+                    { q: "All of Young’s articles were published in Encyclopaedia Britannica.", options: ["TRUE", "FALSE", "NOT GIVEN"], ans: "B", exp: "Đoạn 5: '...throughout his career he authored numerous other essays, papers and books' (Trong suốt sự nghiệp, ông còn là tác giả của vô số bài luận, bài báo và sách khác, chứ không chỉ đóng góp duy nhất cho Bách khoa toàn thư)." },
+                    { q: "Young correctly predicted how the human eye focuses on objects.", options: ["TRUE", "FALSE", "NOT GIVEN"], ans: "A", exp: "Đoạn 3: 'Young hypothesised that this was achieved by changes in the shape of the lens... All these hypotheses were subsequently proved to be correct.' (Các giả thuyết của ông đều được chứng minh là đúng)." },
+                    { q: "Young was the first person to fully decode the Rosetta Stone.", options: ["TRUE", "FALSE", "NOT GIVEN"], ans: "B", exp: "Đoạn 3: 'His initial work on this appeared...' (Ông chỉ thực hiện những nghiên cứu/bước tiến ban đầu, không phải là người 'giải mã hoàn toàn' - fully decode)." },
+                    { q: "Like others, Young wasn’t so brilliant when growing up.", options: ["TRUE", "FALSE", "NOT GIVEN"], ans: "B", exp: "Đoạn 3: Tác giả gọi ông là 'a child prodigy' (một thần đồng), điều này mâu thuẫn với nhận định 'không quá thông minh khi lớn lên'." },
+                    { q: "Young received encouragement from a member of the Royal Society to study medicine.", options: ["TRUE", "FALSE", "NOT GIVEN"], ans: "A", exp: "Đoạn 4: '...greatly encouraged by Richard Brocklesby, a physician and Fellow of the Royal Society. Following Brocklesby’s lead, Young decided to pursue a career in medicine.'" },
+                    { q: "Young’s talent as a doctor surpassed his other skills.", options: ["TRUE", "FALSE", "NOT GIVEN"], ans: "B", exp: "Đoạn 5: 'Young’s skill as a physician, however, did not equal his talent as a scholar...' (Kỹ năng bác sĩ của ông KHÔNG bằng tài năng ở vai trò học giả)." },
+                    { q: "Young’s advice was sought by people responsible for local and national issues.", options: ["TRUE", "FALSE", "NOT GIVEN"], ans: "A", exp: "Đoạn 5: 'His opinions were requested by civic and national authorities...' (Ý kiến của ông được chính quyền địa phương và quốc gia tham khảo)." },
+                    { q: "Young held only one official position throughout his career.", options: ["TRUE", "FALSE", "NOT GIVEN"], ans: "B", exp: "Đoạn 4 & 5: Bài đọc liệt kê hàng loạt vị trí của ông như physician (bác sĩ) ở St. George’s Hospital, professorship (giáo sư) tại Royal Institution, superintendent (người đứng đầu) của Nautical Almanac và secretary (thư ký) cho Board of Longitude." },
+                    { q: "Young took part in various social pastimes.", options: ["TRUE", "FALSE", "NOT GIVEN"], ans: "A", exp: "Đoạn 6: 'Young was introduced into elite society; attended the theatre and learned to dance and play the flute. In addition, he was an accomplished horseman.' (Tham gia nhạc kịch, học khiêu vũ, thổi sáo, cưỡi ngựa)." },
+                    { q: "Young suffered from a disease in his later years.", options: ["TRUE", "FALSE", "NOT GIVEN"], ans: "C", exp: "Bài đọc có nói về cuộc đời và sự nghiệp y khoa của ông, nhưng KHÔNG CÓ thông tin nào đề cập đến việc ông bị mắc bệnh (disease) vào những năm cuối đời." }
+                ],
+                studentAnswers: new Array(12).fill(null),
+                newVocab: []
+            },
+            {
+                type: "reading",
+                title: "READING COMPREHENSION",
+                sub: "BÀI LUYỆN ĐỌC 2",
+                passageTitle: "Early Childhood Education",
+                passageContent: [
+                    "<i>New Zealand's National Pony spokesman on education, Dr Lockwood Smith, recently visited the US and Britain. Here he reports on the findings of his trip and what they could mean for New Zealand's education policy.</i>",
+                    "<strong>A.</strong> 'Education To Be More' was published last August. It was the report of the New Zealand Government's Early Childhood Care and Education Working Group. The report argued for enhanced equity of access and better funding for childcare and early childhood education institutions. Unquestionably, that's a real need; but since parents don't normally send children to pre-schools until the age of three, are we missing out on the most important years of all?",
+                    "<strong>B.</strong> A 13-year study of early childhood development at Harvard University has shown that, by the age of three, most children have the potential to understand about 1000 words - most of the language they will use in ordinary conversation for the rest of their lives. Furthermore, research has shown that while every child is born with a natural curiosity, it can be suppressed dramatically during the second and third years of life. Researchers claim that the human personality is formed during the first two years of life, and during the first three years children learn the basic skills they will use in all their later learning both at home and at school. Once over the age of three, children continue to expand on existing knowledge of the world.",
+                    "<strong>C.</strong> It is generally acknowledged that young people from poorer socio-economic backgrounds tend to do less well in our education system. That's observed not just in New Zealand, but also in Australia, Britain and America. In an attempt to overcome that educational under-achievement, a nationwide programme called 'Headstart' was launched in the United States in 1965. A lot of money was poured into it. It took children into pre-school institutions at the age of three and was supposed to help the children of poorer families succeed in school. Despite substantial funding, results have been disappointing. It is thought that there are two explanations for this. First, the programme began too late. Many children who entered it at the age of three were already behind their peers in language and measurable intelligence. Second, the parents were not involved. At the end of each day, 'Headstart' children returned to the same disadvantaged home environment.",
+                    "<strong>D.</strong> As a result of the growing research evidence of the importance of the first three years of a child's life and the disappointing results from 'Headstart', a pilot programme was launched in Missouri in the US that focused on parents as the child's first teachers. The 'Missouri' programme was predicated on research showing that working with the family, rather than bypassing the parents, is the most effective way of helping children get off to the best possible start in life. The four-year pilot study included 380 families who were about to have their first child and who represented a cross-section of socio-economic status, age and family configurations. They included single-parent and two-parent families, families in which both parents worked, and families with either the mother or father at home. The programme involved trained parent-educators visiting the parents' home and working with the parent, or parents, and the child. Information on child development, and guidance on things to look for and expect as the child grows were provided, plus guidance in fostering the child's intellectual, language, social and motor-skill development. Periodic check-ups of the child's educational and sensory development (hearing and vision) were made to detect possible handicaps that interfere with growth and development. Medical problems were referred to professionals. Parent-educators made personal visits to homes and monthly group meetings were held with other new parents to share experience and discuss topics of interest. Parent resource centres, located in school buildings, offered learning materials for families and facilitators for child care.",
+                    "<strong>E.</strong> At the age of three, the children who had been involved in the 'Missouri' programme were evaluated alongside a cross-section of children selected from the same range of socio-economic backgrounds and family situations, and also a random sample of children that age. The results were phenomenal. By the age of three, the children in the programme were significantly more advanced in language development than their peers, had made greater strides in problem solving and other intellectual skills, and were further along in social development. In fact, the average child on the programme was performing at the level of the top 15 to 20 per cent of their peers in such things as auditory comprehension, verbal ability and language ability. Most important of all, the traditional measures of 'risk', such as parents' age and education, or whether they were a single parent, bore little or no relationship to the measures of achievement and language development. Children in the programme performed equally well regardless of socio-economic disadvantages. Child abuse was virtually eliminated. The one factor that was found to affect the child's development was family stress leading to a poor quality of parent-child interaction. That interaction was not necessarily bad in poorer families.",
+                    "<strong>F.</strong> These research findings are exciting. There is growing evidence in New Zealand that children from poorer socio-economic backgrounds are arriving at school less well developed and that our school system tends to perpetuate that disadvantage. The initiative outlined above could break that cycle of disadvantage. The concept of working with parents in their homes, or at their place of work, contrasts quite markedly with the report of the Early Childhood Care and Education Working Group. Their focus is on getting children and mothers access to childcare and institutionalised early childhood education. Education from the age of three to five is undoubtedly vital, but without a similar focus on parent education and on the vital importance of the first three years, some evidence indicates that it will not be enough to overcome educational inequity."
+                ],
+                instruction: "<strong>Do the following statements agree with the information in the passage?</strong><br><br><span class='text-indigo-700 font-bold'>YES</span> – if the statement agrees with the information<br><span class='text-indigo-700 font-bold'>NO</span> – if the statement contradicts the information<br><span class='text-indigo-700 font-bold'>NOT GIVEN</span> – if there is no information about this in the passage.",
+                questions: [
+                    { q: "The report Education To Be More mainly focused on improving early education for children under the age of three.", options: ["YES", "NO", "NOT GIVEN"], ans: "B", exp: "Đoạn A: Báo cáo tập trung vào việc hỗ trợ các cơ sở mầm non (nơi trẻ em thường đi học từ 3 tuổi trở lên). Tác giả đặt câu hỏi liệu chúng ta có đang bỏ lỡ những năm quan trọng nhất (trước 3 tuổi) hay không. Do đó, báo cáo KHÔNG tập trung vào độ tuổi dưới 3." },
+                    { q: "Most parents in New Zealand send their children to pre-school before they turn three.", options: ["YES", "NO", "NOT GIVEN"], ans: "B", exp: "Đoạn A: 'parents don't normally send children to pre-schools until the age of three' (Cha mẹ thường không gửi con đi nhà trẻ cho đến khi trẻ 3 tuổi)." },
+                    { q: "Research at Harvard suggests that children’s ability to learn language continues to grow rapidly after the age of three.", options: ["YES", "NO", "NOT GIVEN"], ans: "B", exp: "Đoạn B: 'Once over the age of three, children continue to expand on existing knowledge'. Giai đoạn hình thành kỹ năng và học ngôn ngữ diễn ra trong 3 năm đầu, sau 3 tuổi trẻ chỉ tiếp tục 'mở rộng' dựa trên kiến thức có sẵn, không phải phát triển nhanh chóng (rapidly) như trước đó." },
+                    { q: "Children’s natural curiosity tends to decline during their early years of life.", options: ["YES", "NO", "NOT GIVEN"], ans: "A", exp: "Đoạn B: 'every child is born with a natural curiosity, it can be suppressed dramatically during the second and third years of life' (Sự tò mò tự nhiên có thể bị kìm hãm đáng kể trong năm thứ hai và thứ ba)." },
+                    { q: "The ‘Headstart’ programme failed mainly because it did not receive enough financial support.", options: ["YES", "NO", "NOT GIVEN"], ans: "B", exp: "Đoạn C: 'Despite substantial funding, results have been disappointing.' (Dù nhận được nguồn tài trợ đáng kể nhưng kết quả vẫn thất vọng). Lý do thất bại là bắt đầu quá muộn và thiếu sự tham gia của cha mẹ." },
+                    { q: "One weakness of the ‘Headstart’ programme was the lack of parental involvement.", options: ["YES", "NO", "NOT GIVEN"], ans: "A", exp: "Đoạn C: 'Second, the parents were not involved.' (Thứ hai, phụ huynh đã không được tham gia vào)." },
+                    { q: "The ‘Missouri’ programme included only families from disadvantaged backgrounds.", options: ["YES", "NO", "NOT GIVEN"], ans: "B", exp: "Đoạn D: 'represented a cross-section of socio-economic status...' (Chương trình đại diện cho nhiều tầng lớp kinh tế - xã hội khác nhau, không chỉ bao gồm gia đình có hoàn cảnh khó khăn)." },
+                    { q: "In the ‘Missouri’ programme, professionals regularly checked children’s development to identify possible problems.", options: ["YES", "NO", "NOT GIVEN"], ans: "A", exp: "Đoạn D: 'Periodic check-ups of the child's educational and sensory development... were made to detect possible handicaps' (Kiểm tra định kỳ được thực hiện để phát hiện các khuyết tật/vấn đề tiềm ẩn)." },
+                    { q: "Most ‘Missouri’ programme three-year-olds scored highly in areas such as listening, speaking, reasoning and interacting with others.", options: ["YES", "NO", "NOT GIVEN"], ans: "A", exp: "Đoạn E: '...significantly more advanced in language development... problem solving... social development... auditory comprehension, verbal ability' (Trẻ đạt điểm cao ở các kỹ năng nghe hiểu, ngôn ngữ, giải quyết vấn đề và giao tiếp xã hội)." },
+                    { q: "‘Missouri’ programme children of young, uneducated, single parents scored less highly on the tests.", options: ["YES", "NO", "NOT GIVEN"], ans: "B", exp: "Đoạn E: '...parents' age and education, or whether they were a single parent, bore little or no relationship to the measures of achievement... Children in the programme performed equally well regardless...' (Trẻ em đạt kết quả tốt như nhau bất kể tình trạng của cha mẹ)." },
+                    { q: "The richer families in the ‘Missouri’ programme had higher stress levels.", options: ["YES", "NO", "NOT GIVEN"], ans: "C", exp: "Đoạn E có nhắc đến 'family stress' (Căng thẳng gia đình) ảnh hưởng đến sự phát triển của trẻ, nhưng KHÔNG CÓ thông tin nào so sánh rằng gia đình giàu có (richer families) thì có mức độ căng thẳng cao hơn." },
+                    { q: "According to the writer, focusing only on institutional early education is sufficient to reduce educational inequality.", options: ["YES", "NO", "NOT GIVEN"], ans: "B", exp: "Đoạn F: '...without a similar focus on parent education... it will not be enough to overcome educational inequity.' (Nếu không tập trung giáo dục cho cả phụ huynh, thì giáo dục mầm non tại cơ sở là không đủ để xóa bỏ sự bất bình đẳng)." }
+                ],
+                studentAnswers: new Array(12).fill(null),
+                newVocab: []
+            },
+            {
+                type: "reading",
+                title: "READING COMPREHENSION",
+                sub: "BÀI LUYỆN ĐỌC 3",
+                passageTitle: "The Extraordinary Mind and Early Education",
+                passageContent: [
+                    "Throughout history, a number of <strong>genius</strong> individuals have been <strong>credited with</strong> making <strong>landmark achievements</strong> in various fields. Many of these figures were once considered <strong>child prodigies</strong>, displaying an <strong>extraordinary mind</strong> at a very young age. Their <strong>biographies</strong> often provide a fascinating <strong>glimpse</strong> into how talent can develop under different circumstances.",
+                    "One such example is a young scholar who was said to <strong>excel at</strong> languages and ancient <strong>scripts</strong>, including <strong>hieroglyphs</strong>. By carefully studying available <strong>material</strong>, he managed to <strong>deduce</strong> patterns and eventually helped <strong>crack the code</strong> of a long-forgotten writing system. His work was later included in an <strong>encyclopaedia</strong>, and he was <strong>appointed</strong> a <strong>Fellow of the Society</strong>, a recognition of his <strong>substantial accomplishment</strong>. Although some critics dismissed him as a mere <strong>dilettante</strong>, his contributions did not <strong>fade into obscurity</strong>.",
+                    "However, not all children with high ability achieve similar success. It is <strong>thought that</strong> a child's <strong>socio-economic background</strong> and access to <strong>formal education</strong> can <strong>dramatically</strong> influence development. Children from a <strong>disadvantaged home</strong> may <strong>miss out on</strong> opportunities that help nurture their <strong>curiosity</strong>. In contrast, those in more supportive environments are often <strong>introduced to</strong> a wide range of intellectual <strong>subjects</strong> at an early stage.",
+                    "Modern researchers, including members of the <strong>Education Working Group</strong>, have <strong>reported on</strong> recent <strong>findings</strong> concerning early childhood learning. Their work suggests that children who attend <strong>pre-school</strong> tend to be <strong>further along</strong> in both <strong>verbal ability</strong> and <strong>motor-skill development</strong>. These programmes are often <strong>funded</strong> by <strong>civic authorities</strong> and are <strong>predicated on</strong> the idea that early intervention can prevent <strong>under-achievement</strong> later in life.",
+                    "In addition, regular <strong>check-ups</strong> are important to <strong>detect</strong> any issues with <strong>vision</strong> or <strong>auditory comprehension</strong>, which may <strong>interfere with</strong> learning. If a problem is found, children may be <strong>referred to</strong> specialists. Without such support, minor difficulties can become a long-term <strong>handicap</strong>.",
+                    "Despite these efforts, some experts argue that education systems still <strong>tend to</strong> favor children from elite backgrounds, thereby <strong>perpetuating</strong> inequality. In an attempt to address this issue, pilot programmes have been <strong>launched</strong> to <strong>eliminate</strong> barriers and ensure that <strong>few</strong> children are left behind.",
+                    "<strong>Personally</strong>, many educators believe that while natural talent is important, it is the environment that helps <strong>sustain</strong> individuals <strong>through</strong> challenges and allows their abilities to truly <strong>take off</strong>. Without proper support, even the most <strong>phenomenal</strong> potential may remain unrealized."
+                ],
+                instruction: "Đọc đoạn văn bản trên và ôn lại các từ vựng đã được in đậm trong bài.",
+                questions: [],
+                studentAnswers: [],
+                newVocab: []
+            },
+            {
+                type: "reflex",
+                title: "LUYỆN PHẢN XẠ TỪ VỰNG",
+                sub: "LISTENING REFLEX PRACTICE",
+                rounds: buildReflexRounds(),
+                studentAnswers: new Array(90).fill(null),
+                isStarted: false,
+                currentRound: 0,
+                currentIndex: 0,
+                isIntermission: false
+            }
+        ];
+
+        function switchLesson(index) {
+            saveCurrentState();
+
+            // Huỷ phát âm thanh nếu chuyển tab
+            window.speechSynthesis.cancel();
+            if (speakTimeout) clearTimeout(speakTimeout);
+            
+            if (currentLessonIndex === 4 && index !== 4) {
+                clearInterval(reflexTimerInterval);
+            }
+
+            currentLessonIndex = index;
+            renderView();
+
+            if (currentLessonIndex === 4 && lessons[4] && lessons[4].isStarted && lessons[4].currentIndex < 30 && !lessons[4].isIntermission && !isGlobalSubmitted) {
+                startReflexQuestion(); 
+            }
+        }
+
+        function saveCurrentState() {
+            if (isGlobalSubmitted) return;
+            const lesson = lessons[currentLessonIndex];
+            if (!lesson) return;
+            
+            if (lesson.type === "mcq" || lesson.type === "grammar_rules" || lesson.type === "reading" || lesson.type === "vocabulary") {
+                if(lesson.questions) {
+                    lesson.questions.forEach((q, i) => {
+                        const checked = document.querySelector(`input[name="q${i}"]:checked`);
+                        lesson.studentAnswers[i] = checked ? checked.value : null;
+                    });
+                }
+            }
+        }
+
+        function renderView() {
+            const lesson = lessons[currentLessonIndex];
+            if (!lesson) return;
+
+            const container = document.getElementById('main-container');
+            container.classList.remove('grammar-grid'); // Removed old grammar CSS grid
+
+            document.querySelectorAll('.nav-pill').forEach((btn, i) => {
+                if(i === currentLessonIndex) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+
+            document.getElementById('main-title').innerText = lesson.title;
+            document.getElementById('sub-title').innerText = lesson.sub;
+
+            const passageBox = document.getElementById('passage-content');
+            
+            // Bật tắt class 'article-content' để sử dụng Serif cho Bài Đọc và Sans-serif cho Hướng dẫn
+            if (lesson.type === "reading") {
+                passageBox.classList.add('article-content');
+            } else {
+                passageBox.classList.remove('article-content');
+            }
+
+            if (lesson.type === "vocabulary") {
+                document.getElementById('left-heading').innerText = "DANH SÁCH TỪ VỰNG";
+                
+                // Kiểm tra xem học viên đã làm câu nào chưa để quyết định làm mờ
+                const hasAnswered = lesson.studentAnswers.some(ans => ans !== null) && !isGlobalSubmitted;
+                const overlayClasses = hasAnswered ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none';
+
+                let vocabHtml = `
+                    <div class="relative rounded-xl">
+                        <div id="vocab-blur-overlay" class="absolute -inset-2 bg-white/70 backdrop-blur-[6px] z-10 flex flex-col items-center justify-center ${overlayClasses} transition-all duration-300 rounded-2xl">
+                            <div class="bg-white p-8 rounded-[2rem] shadow-lg flex flex-col items-center border-2 border-indigo-100 text-center mx-4 max-w-sm">
+                                <span class="text-5xl mb-4">🙈</span>
+                                <p class="text-2xl font-bold text-indigo-900 mb-2">Đang làm bài</p>
+                                <p class="text-[1.1rem] font-medium text-slate-600 mb-6 leading-snug">Danh sách từ vựng đã được che lại để giúp bạn tự nhớ từ tốt hơn.</p>
+                                <button onclick="unblurVocab()" class="px-6 py-2.5 bg-indigo-50 text-indigo-700 font-bold rounded-full hover:bg-indigo-600 hover:text-white transition-colors border border-indigo-200">Xem lại từ vựng</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                `;
+                
+                let currentSection = 0;
+                lesson.vocabList.forEach(v => {
+                    let itemSection = v.section || 1;
+                    if (itemSection !== currentSection) {
+                        currentSection = itemSection;
+                        let mtClass = currentSection === 1 ? "mt-0" : "mt-8";
+                        vocabHtml += `
+                            <div class="col-span-full ${mtClass} mb-2">
+                                <span class="bg-[#5850ec] text-white px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-widest shadow-sm inline-block">Từ vựng bài đọc ${currentSection}</span>
+                            </div>
+                        `;
+                    }
+                    
+                    vocabHtml += `
+                        <div class="flex items-center justify-between p-4 bg-white rounded-xl border-2 border-indigo-200 shadow-sm hover:shadow-md hover:border-indigo-400 transition-all">
+                            <div class="text-[20px] leading-relaxed">
+                                <span class="font-bold text-indigo-900">${v.word}</span> 
+                                <span class="text-slate-500 font-medium ml-1">${v.ipa}</span> 
+                                <span class="text-orange-600 font-bold italic ml-1">(${v.type})</span>
+                                <span class="font-bold text-slate-800 ml-1">: ${v.meaning}</span>
+                            </div>
+                            <button onclick="speak('${v.word.replace(/'/g, "\\'")}')" class="ml-3 p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors flex-shrink-0" title="Nghe phát âm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                            </button>
+                        </div>
+                    `;
+                });
+
+                vocabHtml += `</div></div>`;
+                passageBox.innerHTML = vocabHtml;
+            } else if (lesson.type === "reading") {
+                document.getElementById('left-heading').innerText = "NỘI DUNG BÀI ĐỌC";
+                
+                let vocabHtml = '';
+                if (lesson.newVocab && lesson.newVocab.length > 0) {
+                    vocabHtml = `
+                        <div class="mt-8 pt-8 border-t-2 border-indigo-200">
+                            <h3 class="text-xl font-bold text-indigo-900 mb-6 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832(5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253"></path></svg>
+                                TỪ VỰNG MỚI TRONG BÀI
+                            </h3>
+                            <div class="space-y-3">
+                                ${lesson.newVocab.map((v, idx) => `
+                                    <div class="flex items-center justify-between p-3 bg-white rounded-xl border border-indigo-100 shadow-sm hover:shadow-md transition-all">
+                                        <div class="text-[1.1rem]">
+                                            <span class="font-bold text-slate-500 mr-2">${idx + 1}.</span>
+                                            <span class="font-bold text-indigo-700">${v.word}</span> 
+                                            <span class="text-slate-500 font-medium ml-1">(${v.ipa})</span> 
+                                            <span class="text-orange-600 font-bold italic ml-1">${v.type}</span>
+                                            <span class="font-bold text-slate-800 ml-1">: ${v.meaning}</span>
+                                        </div>
+                                        <button onclick="speak('${v.word.replace(/'/g, "\\'")}')" class="ml-4 p-2 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-600 hover:text-white transition-colors flex-shrink-0">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                passageBox.innerHTML = `
+                    <div class="bg-indigo-50/60 p-6 md:p-8 rounded-[2rem] border-2 border-indigo-100 shadow-sm">
+                        <h2 class="text-2xl font-bold text-indigo-900 mb-6 text-center">${lesson.passageTitle}</h2>
+                        <div class="space-y-4 text-slate-800 text-[1.15rem] leading-[2rem] text-justify font-medium">
+                            ${lesson.passageContent.map(p => `<p>${p}</p>`).join('')}
+                        </div>
+                        ${vocabHtml}
+                    </div>`;
+            } else if (lesson.type === "reflex") {
+                document.getElementById('left-heading').innerText = "HƯỚNG DẪN";
+                passageBox.innerHTML = `
+                    <div class="bg-orange-50 p-8 rounded-[2rem] border-2 border-orange-100 shadow-sm">
+                        <p class="text-slate-800 font-bold text-[1.35rem] leading-snug mb-5">Bài tập luyện phản xạ từ vựng.</p>
+                        <ul class="text-slate-700 font-bold space-y-4 ml-6 list-disc text-[1.15rem]">
+                            <li>Hệ thống chia làm 3 vòng (Round), mỗi vòng 30 từ ngẫu nhiên không trùng lặp.</li>
+                            <li>Ở mỗi câu, màn hình sẽ hiển thị nghĩa tiếng Việt của từ.</li>
+                            <li>Bạn có <strong class="text-slate-800 font-bold">5 giây</strong> để đọc và chọn đáp án chính xác.</li>
+                            <li>Hết 5 giây, hệ thống tự động đánh sai và chuyển sang câu tiếp theo.</li>
+                        </ul>
+                    </div>`;
+            }
+
+            const contentBox = document.getElementById('content-box');
+            contentBox.innerHTML = '';
+            document.getElementById('right-title').innerText = isGlobalSubmitted ? "KẾT QUẢ CHI TIẾT" : "PHẦN LÀM BÀI";
+
+            if (lesson.type === "reflex" && !isGlobalSubmitted) {
+                if (!lesson.isStarted) {
+                    contentBox.innerHTML = `
+                        <div class="flex flex-col items-center justify-center h-full py-20 text-center fade-in">
+                            <h2 class="text-[2rem] md:text-[2.5rem] font-bold text-[#3730a3] mb-6 uppercase tracking-wide">Sẵn sàng luyện phản xạ?</h2>
+                            <p class="text-[#475569] mb-12 text-xl font-bold">Bạn sẽ có tối đa 5 giây cho mỗi từ.</p>
+                            <button onclick="startReflexGame()" class="px-14 py-4 bg-[#5850ec] text-white font-bold text-xl rounded-[2rem] hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 uppercase">
+                                Bắt đầu ngay
+                            </button>
+                        </div>
+                    `;
+                } else if (lesson.isIntermission) {
+                    contentBox.innerHTML = `
+                        <div class="flex flex-col items-center justify-center h-full py-20 text-center bg-indigo-50/50 rounded-[2rem] border-2 border-indigo-100 fade-in">
+                            <span class="text-7xl mb-6">🏆</span>
+                            <h2 class="text-3xl font-extrabold text-[#3730a3] mb-4 uppercase">Hoàn thành Round ${lesson.currentRound + 1}!</h2>
+                            <p class="text-indigo-800 text-lg font-bold mb-10">Bạn đã xuất sắc vượt qua ${lesson.currentRound + 1}/3 vòng.</p>
+                            <button onclick="startNextRound()" class="px-12 py-4 bg-[#5850ec] text-white font-bold text-xl rounded-[2rem] hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 uppercase">
+                                Bắt đầu Round ${lesson.currentRound + 2}
+                            </button>
+                        </div>
+                    `;
+                } else if (lesson.currentIndex < 30) {
+                    const q = lesson.rounds[lesson.currentRound][lesson.currentIndex];
+                    contentBox.innerHTML = `
+                        <div class="bg-white p-8 rounded-[2rem] border border-indigo-100 shadow-md fade-in">
+                            <div class="flex justify-between items-center mb-10">
+                                <span class="text-2xl font-bold text-slate-800">Round ${lesson.currentRound + 1} - Câu ${lesson.currentIndex + 1} / 30</span>
+                                <div class="flex items-center gap-3 text-orange-600 font-bold text-xl bg-orange-50 px-5 py-2.5 rounded-full border-2 border-orange-200">
+                                    <svg class="w-6 h-6 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span id="reflex-timer">${reflexTimeLeft}s</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-center mb-12 mt-4 px-4">
+                                <h3 class="text-4xl font-normal text-black text-center leading-snug">${q.q}</h3>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 px-2 md:px-8">
+                                ${q.options.map((opt, oi) => `
+                                    <button onclick="handleReflexAnswer('${String.fromCharCode(65 + oi)}')" class="py-6 px-8 bg-white border border-gray-400 rounded-[1.5rem] text-left hover:border-indigo-500 hover:shadow-md transition-all text-2xl font-normal text-black flex items-center gap-6">
+                                        <div class="w-6 h-6 rounded-full border border-gray-400 flex-shrink-0 flex items-center justify-center bg-white"></div>
+                                        ${String.fromCharCode(65 + oi)}. ${opt}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    contentBox.innerHTML = `
+                        <div class="flex flex-col items-center justify-center h-full py-20 text-center bg-emerald-50 rounded-[2rem] border-2 border-emerald-100 fade-in">
+                            <span class="text-7xl mb-6">🎉</span>
+                            <h2 class="text-3xl font-extrabold text-emerald-900 mb-4 uppercase">Đã hoàn thành 3 Round!</h2>
+                            <p class="text-emerald-800 text-lg font-bold">Bạn đã hoàn thành tổng cộng 90 câu hỏi phản xạ.<br>Vui lòng ấn "Nộp Toàn Bộ Bài Làm" ở dưới cùng để xem kết quả chi tiết.</p>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            if (lesson.instruction && !isGlobalSubmitted) {
+                const instrDiv = document.createElement('div');
+                instrDiv.className = "fade-in transition-all p-6 md:p-8 bg-indigo-50/70 text-slate-800 rounded-[2rem] border-2 border-indigo-200 shadow-sm mb-8 font-medium text-[1.1rem] leading-relaxed";
+                instrDiv.innerHTML = lesson.instruction;
+                contentBox.appendChild(instrDiv);
+            }
+
+            if (lesson.questions && lesson.questions.length > 0) {
+                lesson.questions.forEach((item, i) => {
+                    const div = document.createElement('div');
+                    div.className = "fade-in transition-all p-8 bg-white rounded-[2rem] border shadow-sm mb-6";
+
+                    if (lesson.type === "mcq" || lesson.type === "reading" || lesson.type === "vocabulary") {
+                        const userSel = lesson.studentAnswers[i];
+                        if (!isGlobalSubmitted) {
+                            div.innerHTML = `<p class="text-[1.35rem] font-bold text-slate-800 mb-6 leading-snug">${i+1}. ${item.q}</p><div class="grid grid-cols-1 gap-3">${item.options.map((opt, oi) => `<label class="flex items-center gap-4 p-4 border-2 rounded-2xl cursor-pointer hover:bg-indigo-50 transition-all shadow-sm"><input type="radio" name="q${i}" value="${String.fromCharCode(65 + oi)}" ${userSel === String.fromCharCode(65 + oi) ? 'checked' : ''} class="w-5 h-5 accent-indigo-600" onchange="handleQuizInteraction()"><span class="text-gray-800 font-bold text-lg">${String.fromCharCode(65 + oi)}. ${opt}</span></label>`).join('')}</div>`;
+                        } else {
+                            const isCorrect = userSel === item.ans;
+                            const iconHTML = isCorrect ? `✅` : `❌`;
+                            div.classList.add(isCorrect ? 'correct-bg' : 'wrong-bg');
+                            div.innerHTML = `
+                                <div class="flex items-start gap-4">
+                                    <span class="text-2xl mt-1">${iconHTML}</span>
+                                    <div class="flex-grow">
+                                        <p class="text-[1.35rem] font-bold text-slate-800 mb-5 leading-snug">${i+1}. ${item.q}</p>
+                                        <div class="grid grid-cols-1 gap-2">${item.options.map((opt, oi) => {const char = String.fromCharCode(65 + oi); return `<div class="p-3 border-2 rounded-xl text-lg ${item.ans === char ? 'bg-green-50 border-green-500 font-bold text-green-700' : (userSel === char ? 'bg-red-50 border-red-500 text-red-700' : 'bg-white opacity-40')}">${char}. ${opt}</div>`}).join('')}</div>
+                                        <p class="mt-4 text-sm font-bold text-indigo-800">Ghi chú: ${item.exp}</p>
+                                    </div>
+                                </div>`;
+                        }
+                    }
+                    contentBox.appendChild(div);
+                });
+            } else if (lesson.type === "reflex" && isGlobalSubmitted && lesson.rounds) {
+                lesson.rounds.forEach((round, rIndex) => {
+                    const roundHeader = document.createElement('div');
+                    roundHeader.className = "flex items-center gap-4 mb-6 mt-10";
+                    roundHeader.innerHTML = `<h3 class="text-2xl font-bold text-indigo-900 uppercase tracking-wider">ROUND ${rIndex + 1}</h3><div class="h-px bg-indigo-200 flex-grow"></div>`;
+                    contentBox.appendChild(roundHeader);
+
+                    round.forEach((item, i) => {
+                        const flatIndex = rIndex * 30 + i;
+                        const div = document.createElement('div');
+                        div.className = "fade-in transition-all p-8 bg-white rounded-[2rem] border shadow-sm mb-6";
+                        const userSel = lesson.studentAnswers[flatIndex];
+                        const isCorrect = userSel === item.ans;
+                        const iconHTML = isCorrect ? `✅` : `❌`;
+                        div.classList.add(isCorrect ? 'correct-bg' : 'wrong-bg');
+                        div.innerHTML = `
+                            <div class="flex items-start gap-4">
+                                <span class="text-2xl mt-1">${iconHTML}</span>
+                                <div class="flex-grow">
+                                    <p class="text-[1.35rem] font-bold text-slate-800 mb-5 leading-snug">${i+1}. ${item.q}</p>
+                                    <div class="grid grid-cols-1 gap-2">${item.options.map((opt, oi) => {const char = String.fromCharCode(65 + oi); return `<div class="p-3 border-2 rounded-xl text-lg ${item.ans === char ? 'bg-green-50 border-green-500 font-bold text-green-700' : (userSel === char ? 'bg-red-50 border-red-500 text-red-700' : 'bg-white opacity-40')}">${char}. ${opt}</div>`}).join('')}</div>
+                                    <p class="mt-4 text-sm font-bold text-indigo-800">Ghi chú: ${item.exp}</p>
+                                </div>
+                            </div>`;
+                        contentBox.appendChild(div);
+                    });
+                });
+            }
+        }
+
+        // Hàm hiển thị màn hình khóa/kết thúc
+        function showFinalScreen(score, isRevisit) {
+            document.querySelector('nav').classList.add('hidden');
+            document.getElementById('main-container').classList.add('hidden');
+            document.getElementById('main-footer').classList.add('hidden');
+            
+            const finalScreen = document.getElementById('final-screen');
+            finalScreen.classList.remove('hidden');
+            finalScreen.classList.add('flex');
+            
+            document.getElementById('final-score-display').innerText = score;
+
+            if (isRevisit) {
+                const savedName = localStorage.getItem('toeic_session9_name') || "Bạn";
+                document.getElementById('final-title').innerText = "BẠN ĐÃ LÀM BÀI NÀY RỒI!";
+                document.getElementById('final-subtitle').innerText = `Học viên: ${savedName} đã nộp bài trên thiết bị này. Không thể làm lại.`;
+            } else {
+                document.getElementById('final-title').innerText = "ĐÃ NỘP BÀI THÀNH CÔNG!";
+                document.getElementById('final-subtitle').innerText = "Kết quả của bạn đã được ghi nhận lên hệ thống.";
+            }
+        }
+
+        function handleGlobalSubmit() {
+            const name = document.getElementById('user-name').value.trim();
+            if(!name) { alert("VUI LÒNG NHẬP HỌ VÀ TÊN!"); return; }
+            saveCurrentState();
+            
+            clearInterval(reflexTimerInterval);
+            window.speechSynthesis.cancel();
+            if (speakTimeout) clearTimeout(speakTimeout);
+            
+            isGlobalSubmitted = true;
+            
+            // Tính toán điểm số toàn bộ bài thi
+            let totalScore = 0;
+            let totalQs = 0;
+            lessons.forEach(lesson => {
+                if (lesson.type === "mcq" || lesson.type === "reading" || lesson.type === "vocabulary") {
+                    if(!lesson.questions) return;
+                    lesson.questions.forEach((q, i) => {
+                        totalQs++;
+                        if (lesson.studentAnswers[i] === q.ans) totalScore++;
+                    });
+                } else if (lesson.type === "reflex") {
+                    if(!lesson.rounds) return;
+                    lesson.rounds.forEach((round, rIndex) => {
+                        round.forEach((q, qIndex) => {
+                            totalQs++;
+                            const flatIndex = rIndex * 30 + qIndex;
+                            if (lesson.studentAnswers[flatIndex] === q.ans) totalScore++;
+                        });
+                    });
+                }
+            });
+
+            const finalScore = `${totalScore} / ${totalQs}`;
+
+            // Lưu dấu ấn vào trình duyệt (localStorage) để khóa thiết bị
+            localStorage.setItem('toeic_session9_submitted', 'true');
+            localStorage.setItem('toeic_session9_score', finalScore);
+            localStorage.setItem('toeic_session9_name', name);
+
+            // Hiển thị màn hình kết thúc
+            showFinalScreen(finalScore, false);
+
+            emailjs.send('Datha_10090507', 'template_h1hch87', { student_name: name, score: finalScore, test_name: "Session 1 Final" });
+        }
+
+        window.onload = () => {
+            // Kiểm tra xem trình duyệt này đã từng nộp bài chưa
+            if (localStorage.getItem('toeic_session9_submitted') === 'true') {
+                const savedScore = localStorage.getItem('toeic_session9_score') || "? / ?";
+                showFinalScreen(savedScore, true); // Chặn ngay lập tức
+            } else {
+                renderView(); // Nếu chưa thì cho phép làm bài bình thường
+            }
+        };
+    </script>
+</body>
+</html>
